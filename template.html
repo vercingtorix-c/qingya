@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+  <title>轻压 · 图片压缩</title>
+  <meta name="description" content="轻压：把图片变轻的离线图片压缩工具。拖入 JPG、PNG、WebP 图片，立即对比压缩前后画质，一键批量下载。">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='13' fill='%230071ec'/%3E%3Cpath d='M8 33 19 18l6.5 8.5L30 21l10 12' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='33.5' cy='12.5' r='3.5' fill='white'/%3E%3C/svg%3E">
+  <style>/*__STYLES__*/</style>
+</head>
+<body>
+  <a class="skip-link" href="#mainContent">跳到主要内容</a>
+
+  <div class="app split" id="app">
+    <aside class="sidebar glass" aria-label="侧边栏">
+      <div class="brand">
+        <svg class="brand-icon" viewBox="0 0 48 48" role="img" aria-label="轻压">
+          <defs>
+            <linearGradient id="qyLogoGradient" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#4aa8ff"></stop>
+              <stop offset="1" stop-color="#006fe8"></stop>
+            </linearGradient>
+          </defs>
+          <rect width="48" height="48" rx="13" fill="url(#qyLogoGradient)"></rect>
+          <path d="M8 33 19 18l6.5 8.5L30 21l10 12" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path>
+          <circle cx="33.5" cy="12.5" r="3.5" fill="#ffffff" fill-opacity=".94"></circle>
+          <path d="M17 38h14" fill="none" stroke="#ffffff" stroke-opacity=".6" stroke-width="3" stroke-linecap="round"></path>
+        </svg>
+        <div class="brand-text">
+          <span class="brand-name">轻压</span>
+          <span class="brand-tag">图片压缩</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="主导航">
+        <button type="button" class="sidebar-item" data-view="compress" aria-current="page">
+          <span class="icon-slot" data-icon="images" data-icon-size="22"></span>
+          <span>图片压缩</span>
+        </button>
+        <button type="button" class="sidebar-item" data-view="history">
+          <span class="icon-slot" data-icon="history" data-icon-size="22"></span>
+          <span>下载记录</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-foot">
+        <span class="icon-slot" data-icon="shield-check" data-icon-size="20"></span>
+        <div>
+          <p class="privacy-title">仅在本机处理</p>
+          <p class="privacy-text">图片不会上传。</p>
+        </div>
+      </div>
+    </aside>
+
+    <div class="main-pane">
+      <header class="toolbar glass">
+        <span class="toolbar-title" id="toolbarTitle">图片压缩</span>
+        <button class="toolbar-button" id="toolbarAction" type="button"></button>
+      </header>
+
+      <main class="screen" id="mainContent" tabindex="-1">
+        <section class="view" id="viewCompress" aria-labelledby="compressTitle">
+          <header class="page-header">
+            <h1 class="page-title" id="compressTitle" tabindex="-1">把图片变轻。</h1>
+            <p class="page-lede">拖入图片，自动找一个更轻、依然清晰的版本。</p>
+          </header>
+
+          <div id="dropzoneMount"></div>
+
+          <section class="settings-section" aria-labelledby="settingsTitle">
+            <div class="section-head">
+              <h2 class="section-title" id="settingsTitle">压缩设置</h2>
+            </div>
+            <div class="list settings-list">
+              <div class="list-row setting-row setting-row--quality">
+                <div class="setting-copy">
+                  <span class="setting-label" id="qualityLabel">压缩质量</span>
+                  <span class="setting-help" id="qualityHelp">均衡：画质与体积的平衡，适合日常分享。</span>
+                </div>
+                <div class="segmented" role="radiogroup" aria-labelledby="qualityLabel" id="qualityControl">
+                  <button type="button" role="radio" aria-checked="false" tabindex="-1" data-quality="light" title="轻量 · 90%">轻量 90%</button>
+                  <button type="button" role="radio" aria-checked="true" tabindex="0" data-quality="balanced" title="均衡 · 80%">均衡 80%</button>
+                  <button type="button" role="radio" aria-checked="false" tabindex="-1" data-quality="small" title="更小 · 65%">更小 65%</button>
+                </div>
+              </div>
+              <div class="list-row setting-row">
+                <div class="setting-copy">
+                  <span class="setting-label" id="resizeLabel">限制最长边</span>
+                  <span class="setting-help">超过 2560 px 的图片会等比缩小。</span>
+                </div>
+                <button type="button" class="switch" id="resizeSwitch" role="switch" aria-checked="true" aria-labelledby="resizeLabel"></button>
+              </div>
+            </div>
+            <p class="settings-footnote">优先输出 WebP，保留透明背景；压缩全程在本机完成。</p>
+          </section>
+
+          <section class="results-section" id="resultsSection" aria-labelledby="resultsTitle" aria-busy="false" hidden>
+            <div class="section-head">
+              <h2 class="section-title" id="resultsTitle">压缩结果</h2>
+              <span class="section-meta" id="resultSummary" role="status" aria-live="polite"></span>
+            </div>
+            <div id="previewMount"></div>
+            <div id="queueMount"></div>
+            <button class="btn btn--prominent btn--block" id="downloadAll" type="button"></button>
+          </section>
+        </section>
+
+        <section class="view" id="viewHistory" aria-labelledby="historyTitle" hidden>
+          <header class="page-header">
+            <h1 class="page-title" id="historyTitle" tabindex="-1">省下的空间。</h1>
+            <p class="page-lede">下载过的压缩结果会汇总在这里，只保存在这台设备上。</p>
+          </header>
+          <div id="historyMount"></div>
+        </section>
+      </main>
+    </div>
+
+    <nav class="tabbar glass" aria-label="主导航">
+      <button type="button" class="tab" data-view="compress" aria-current="page">
+        <span class="icon-slot" data-icon="images" data-icon-size="23"></span>
+        <span>压缩</span>
+      </button>
+      <button type="button" class="tab" data-view="history">
+        <span class="icon-slot" data-icon="history" data-icon-size="23"></span>
+        <span>记录</span>
+      </button>
+    </nav>
+  </div>
+
+  <input type="file" id="fileInput" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" multiple hidden>
+
+  <div class="toast glass" id="toast" role="status" aria-live="polite" aria-atomic="true">
+    <span class="toast-icon" id="toastIcon" aria-hidden="true"></span>
+    <span class="toast-message" id="toastMessage"></span>
+    <button class="toast-undo" id="toastUndo" type="button" hidden>撤销</button>
+  </div>
+
+  <dialog class="confirm-dialog" id="confirmDialog" aria-labelledby="confirmTitle" aria-describedby="confirmText">
+    <form method="dialog" class="confirm-body">
+      <h2 class="confirm-title" id="confirmTitle">清除下载记录？</h2>
+      <p class="confirm-text" id="confirmText">全部下载记录会从这台设备移除，已下载的图片文件不受影响。</p>
+      <div class="confirm-actions">
+        <button class="btn btn--tinted" type="submit" value="cancel" autofocus>取消</button>
+        <button class="btn btn--destructive" type="submit" value="confirm">清除记录</button>
+      </div>
+    </form>
+  </dialog>
+
+  <noscript>
+    <p class="noscript">轻压需要启用 JavaScript 才能压缩图片。</p>
+  </noscript>
+
+  <script>/*__SCRIPT__*/</script>
+</body>
+</html>
